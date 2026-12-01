@@ -54,6 +54,8 @@ def fit_doppler(t_dati, v_misurata, v_err, P_init, phi_init=0.0):
         "chi2_rid": chi2_rid,
         "residui":residui
     }
+
+
 def plot_fit_doppler(
     t_dati: np.ndarray,
     v_dati: np.ndarray,
@@ -120,7 +122,7 @@ def mostra_risultati(t_dati, v_misurata, v_err, res, t_vero=None, v_vero=None, v
     print("=== RISULTATI FIT ===")
     if veri:
         print(f"Ampiezza A : vero = {veri['A']:.2f} m/s   | fit = {res['A']:.2f} ± {res['A_err']:.2f} m/s")
-        print(f"Periodo  P : vero = {veri['P']:.3f} gg    | fit = {res['P']:.3f} ± {res['P_err']:.3f} gg")
+        print(f"Periodo  P : vero = {veri['T']:.3f} gg    | fit = {res['P']:.3f} ± {res['P_err']:.3f} gg")
         print(f"Fase   phi : vero = {veri['phi']:.2f} rad   | fit = {res['phi']:.2f} ± {res['phi_err']:.2f} rad")
     else:
         print(f"Ampiezza A : {res['A']:.2f} ± {res['A_err']:.2f} m/s")

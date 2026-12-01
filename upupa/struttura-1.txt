@@ -1,0 +1,19 @@
+progetto_nbody/
+│
+├── dinamica_planetaria/          <-- Il pacchetto Python vero e proprio
+│   ├── __init__.py
+│   ├── costanti.py               <-- Costanti fisiche e conversioni di unità
+│   ├── corpi.py                  <-- La tua classe corpo_celeste (da classe.py)
+│   ├── sistema.py                <-- Classe sistema_planetario (motore N-body + 1PN)
+│   ├── orbite.py                 <-- Conversioni elementi kepleriani <-> cartesiani e precessione
+│   ├── doppler.py                <-- Le tue funzioni di fun_sim_doppler.py + estrazione K
+│   ├── montecarlo.py             <-- Funzioni per batch casuali (rivelabilità, stabilità, notti)
+│   ├── cataloghi.py              <-- Preset sistemi reali (51 Peg, TRAPPIST-1, GJ 876, S2, Pulsar) e lettura CSV
+│   └── grafici.py                <-- Tutte le funzioni matplotlib (orbite, energia, precessione, mappe MC)
+│
+└── esperimenti/                  <-- Script eseguibili da terminale (stile sim_doppler.py)
+    ├── run_doppler_base.py       <-- Il tuo sim_doppler.py collegato al sistema N-body
+    ├── run_sistema_solare.py     <-- Evoluzione Sistema Solare e studio condizioni iniziali
+    ├── run_esopianeti_reali.py   <-- Simulazione 51 Pegasi, TRAPPIST-1 e segnale non-kepleriano di GJ 876
+    ├── run_relativita.py         <-- Confronto Newton vs Einstein (Mercurio, S2-Sgr A*, Pulsar Doppia)
+    └── run_montecarlo.py         <-- Mappe di rivelabilità Doppler e test di stabilità caotica
