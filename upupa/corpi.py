@@ -20,16 +20,25 @@ class corpo_celeste:
         Controlla se le proprietà del corpo celeste sono valide.
         """
         if not isinstance(self._nome, str):
+            print(f"Valore di nome: {self._nome}")
             raise ValueError("Il nome deve essere una stringa.")
         if not isinstance(self._massa, (int, float)) or self._massa <= 0:
+            print(f"Valore di massa: {self._massa}")
             raise ValueError("La massa deve essere un numero positivo.")
         if not isinstance(self._raggio, (int, float)) or self._raggio <= 0:
+            print(f"Valore di raggio: {self._raggio}")
             raise ValueError("Il raggio deve essere un numero positivo.")
         if not isinstance(self._posizione, np.ndarray) or self._posizione.shape != (3,):
+            print(f"Valore di posizione: {self._posizione}")
             raise ValueError("La posizione deve essere un array numpy di dimensione 3.")
         if not isinstance(self._velocita, np.ndarray) or self._velocita.shape != (3,):
+            print(f"Valore di velocità: {self._velocita}")
             raise ValueError("La velocità deve essere un array numpy di dimensione 3.")
-
+        
+    def __str__(self):
+        s="Corpo Celeste: {self.nome}\n, Massa: {self.massa} kg\n, Raggio: {self.raggio} m\n, Posizione: {self.posizione}\n, Velocità: {self.velocita}\n, Età: {self.età} s"
+        return format(s)
+    
     def _controllo_collisione(self, altro_corpo) -> bool:
         """
         Controlla se questo corpo celeste collide con un altro corpo celeste.
@@ -42,8 +51,42 @@ class corpo_celeste:
         
         distanza = self.distanza_da(altro_corpo)
         raggio_totale = self.raggio + altro_corpo.raggio
-        
         return distanza <= raggio_totale
+    
+    def reset(self):
+        """
+        Resetta le cronologie di posizione, velocità ed età del corpo celeste.
+        imposta la posizione e la velocità correnti come i valori di inizializzazione del corpocleste.
+        """
+        self.posizione=self.cronologia_posizioni[0] if self.cronologia_posizioni else np.zeros(3)
+        self.velocita=self.cronologia_velocita[0] if self.cronologia_velocita else np.zeros(3)
+        self.cronologia_posizioni = []
+        self.cronologia_velocita = []
+        self.cronologia_età = []
+
+    def aggiorna_cronologia(self):
+        """
+        Aggiorna le cronologie di posizione, velocità ed età del corpo celeste, appendendo i valori correnti.
+        """
+        self.cronologia_posizioni.append(self.posizione.copy())
+        self.cronologia_velocita.append(self.velocita.copy())
+        self.cronologia_età.append(self.età)
+    
+    def distanza_da(self, altro_corpo) -> float:
+        """
+        Calcola la distanza tra questo corpo celeste e un altro corpo celeste.
+
+        :param altro_corpo: Un'istanza di corpo_celeste con cui calcolare la distanza.
+        :return: La distanza tra i due corpi celesti.
+        """
+        if not isinstance(altro_corpo, corpo_celeste):
+            raise ValueError("L'altro corpo deve essere un'istanza di corpo_celeste.")
+        # Sfrutta appieno NumPy: molto più veloce e senza cicli for buggati
+        return float(np.linalg.norm(self.posizione - altro_corpo.posizione))
+    
+
+
+    #region metodi getter e setter
     @property
     def nome(self) -> str:
         """
@@ -189,27 +232,4 @@ class corpo_celeste:
             raise ValueError("L'età deve essere un numero non negativo.")
         self._età = valore
 
-
-    def aggiorna_cronologia(self):
-        """
-        Aggiorna le cronologie di posizione, velocità ed età del corpo celeste, appendendo i valori correnti.
-        """
-        self.cronologia_posizioni.append(self.posizione.copy())
-        self.cronologia_velocita.append(self.velocita.copy())
-        self.cronologia_età.append(self.età)
-    
-    def __str__(self):
-        s="Corpo Celeste: {self.nome}\n, Massa: {self.massa} kg\n, Raggio: {self.raggio} m\n, Posizione: {self.posizione}\n, Velocità: {self.velocita}\n, Età: {self.età} s"
-        return format(s)
-    
-    def distanza_da(self, altro_corpo) -> float:
-        """
-        Calcola la distanza tra questo corpo celeste e un altro corpo celeste.
-
-        :param altro_corpo: Un'istanza di corpo_celeste con cui calcolare la distanza.
-        :return: La distanza tra i due corpi celesti.
-        """
-        if not isinstance(altro_corpo, corpo_celeste):
-            raise ValueError("L'altro corpo deve essere un'istanza di corpo_celeste.")
-        # Sfrutta appieno NumPy: molto più veloce e senza cicli for buggati
-        return float(np.linalg.norm(self.posizione - altro_corpo.posizione))
+        #endregion
