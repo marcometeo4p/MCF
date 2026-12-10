@@ -7,7 +7,7 @@ Gestione del sistema ad N corpi, integrazione delle equazioni del moto
 import numpy as np
 from scipy.integrate import odeint, solve_ivp
 from corpi import corpo_celeste
-from costanti import G_SI, C_SI
+from costanti import G_SI, C_SI,ANNO
 
 
 class SistemaPlanetario:
@@ -31,6 +31,28 @@ class SistemaPlanetario:
         self.tempo_corrente = 0.0
         self.cronologia_tempo = []
         self.collisione_avvenuta = False
+
+    def __str__(self):
+        print(f"SistemaPlanetario con {len(self.corpi)} corpi celesti:")
+        print(f"==============Stella:=================")
+        print(self.corpi[0])
+        print("============Pianeti:===================")
+        for pianeta in self.corpi[1:]:
+            print(pianeta)
+        print("=======================================")
+        print(f"Tempo corrente: {self.tempo_corrente*ANNO} anni\n")
+        if self.interazione_pianeti:
+            print("Simulazione con interazioni tra tutti i corpi😵‍💫😵‍💫")
+        else:
+            print("Simulazione con interazioni solo tra stella e pianeti🫠🫠")
+
+        if self.relativistico:
+            print("Simulazione con correzioni relativistiche al primo ordine😵‍💫😵‍💫")
+        else:
+            print("Simulazione newtoniana classica🫠🫠")
+        if self.collisione_avvenuta:
+            print("⚠️ Collisione tra corpi celesti avvenuta durante la simulazione ⚠️")
+
 
     def _equazioni_moto(self, t: float, stato: np.ndarray) -> np.ndarray:
         """

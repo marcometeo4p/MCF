@@ -1,7 +1,7 @@
 import numpy as np
 
 class corpo_celeste:
-    def __init__(self, nome:str, massa:float, raggio:float, posizione:list, velocita:list):
+    def __init__(self, nome:str, massa:float, raggio:float, posizione:list, velocita:list,colore:str="#Ada000"):
         self._nome = nome
         self._massa = massa
         self._raggio = raggio
@@ -12,6 +12,7 @@ class corpo_celeste:
         self._cronologia_velocita:list = [] #lista vuota per appendere le informazioni di velocità nel tempo
         self._età :float = 0.0 #tempo trascorso in secondi
         self._cronologia_età:list = [] #lista vuota per appendere le informazioni di età nel tempo
+        self._colore: str = colore  # Colore di default per la visualizzazione grafica
 
         self._controlla()
 
@@ -34,10 +35,47 @@ class corpo_celeste:
         if not isinstance(self._velocita, np.ndarray) or self._velocita.shape != (3,):
             print(f"Valore di velocità: {self._velocita}")
             raise ValueError("La velocità deve essere un array numpy di dimensione 3.")
+        if not isinstance(self._età, (int, float)) or self._età < 0:
+            print(f"Valore di età: {self._età}")
+            raise ValueError("L'età deve essere un numero non negativo.")
+        if not isinstance(self._colore, str):
+            print(f"Valore di colore: {self._colore}")
+            raise ValueError("Il colore deve essere una stringa.")
         
     def __str__(self):
         s="Corpo Celeste: {self.nome}\n, Massa: {self.massa} kg\n, Raggio: {self.raggio} m\n, Posizione: {self.posizione}\n, Velocità: {self.velocita}\n, Età: {self.età} s"
         return format(s)
+
+    def __repr__(self):
+        return f"corpo_celeste(nome={self.nome}, massa={self.massa}, raggio={self.raggio}, posizione={self.posizione.tolist()}, velocita={self.velocita.tolist()})"
+    def __eq__(self, altro):
+        if not isinstance(altro, corpo_celeste):
+            return NotImplemented
+        return (self.nome == altro.nome and
+                self.massa == altro.massa and
+                self.raggio == altro.raggio and
+                np.array_equal(self.posizione, altro.posizione) and
+                np.array_equal(self.velocita, altro.velocita))
+    def __ne__(self, altro):
+        return not self.__eq__(altro)
+    def __hash__(self):
+        return hash((self.nome, self.massa, self.raggio, tuple(self.posizione), tuple(self.velocita))) 
+    def __lt__(self, altro):
+        if not isinstance(altro, corpo_celeste):
+            return NotImplemented
+        return self.massa < altro.massa
+    def __le__(self, altro):
+        if not isinstance(altro, corpo_celeste):
+            return NotImplemented
+        return self.massa <= altro.massa
+    def __gt__(self, altro):
+        if not isinstance(altro, corpo_celeste):
+            return NotImplemented
+        return self.massa > altro.massa
+    def __ge__(self, altro):
+        if not isinstance(altro, corpo_celeste):
+            return NotImplemented
+        return self.massa >= altro.massa
     
     def _controllo_collisione(self, altro_corpo) -> bool:
         """
@@ -141,6 +179,22 @@ class corpo_celeste:
         Restituisce la velocità del corpo celeste come array numpy.
         """
         return self._velocita
+    @property
+    def colore(self) -> str:
+            """
+            Restituisce il colore del corpo celeste per la visualizzazione grafica.
+            """
+            return self._colore
+    @colore.setter
+    def colore(self, valore: str):
+        """
+        Imposta il colore del corpo celeste per la visualizzazione grafica.
+
+        :param valore: Il colore da impostare.
+        """
+        if not isinstance(valore, str):
+            raise ValueError("Il colore deve essere una stringa.")
+        self._colore = valore
     @nome.setter
     def nome(self, valore: str):
         """

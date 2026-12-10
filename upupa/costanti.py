@@ -42,6 +42,9 @@ R_VENERE = 6.0518e6         # Raggio di Venere [m]
 M_TERRA = 5.9722e24         # Massa della Terra [kg]
 R_TERRA = 6.371e6           # Raggio della Terra [m]
 
+MASSA_LUNA = 7.342e22       # [kg]
+RAGGIO_LUNA = 1.7374e6      # [m]
+
 M_MARTE = 6.4171e23         # Massa di Marte [kg]
 R_MARTE = 3.3895e6          # Raggio di Marte [m]
 
@@ -62,22 +65,40 @@ masse_s_solare = {
     "Mercurio": M_MERCURIO,
     "Venere": M_VENERE,
     "Terra": M_TERRA,
+    "Luna":MASSA_LUNA,
     "Marte": M_MARTE,
     "Giove": M_GIOVE,
     "Saturno": M_SATURNO,
     "Urano": M_URANO,
-    "Nettuno": M_NETTUNO
+    "Nettuno": M_NETTUNO,
+    "Plutone": 1.303e22
+
 }
 raggi_s_solare = {
     "Sole": R_SOLE,
     "Mercurio": R_MERCURIO,
     "Venere": R_VENERE,
     "Terra": R_TERRA,
+    "Luna": RAGGIO_LUNA,
     "Marte": R_MARTE,
     "Giove": R_GIOVE,
     "Saturno": R_SATURNO,
     "Urano": R_URANO,
+    "Plutone": 1.188e6,
     "Nettuno": R_NETTUNO
+}
+colori_s_solare = {
+    "Sole": "#FDB813",
+    "Mercurio": "#9E9E9E",
+    "Venere": "#E6C27A",
+    "Terra": "#2E86DE",
+    "Luna":"#9E9E9E",
+    "Marte": "#E55039",
+    "Giove": "#D980FA",
+    "Saturno": "#F8C291",
+    "Urano": "#7ED6DF",
+    "Nettuno": "#30336B",
+    "Plutone": "#C9B39B",  # oppure "tan" / "lightgrey"
 }
 
 # Riferimenti per esopianeti e sistemi relativistici
@@ -187,6 +208,8 @@ _EFFEMERIDI_1900_UA = {
     "Saturno":  ([-0.33678, -10.04546, 0.19026],[0.005269, -0.000205, -0.000205]),
     "Urano":    ([-6.4904, -17.8381, 0.01778],  [0.003663, -0.001529, -0.000053]),
     "Nettuno":  ([1.5211, 29.8315, -0.6492],    [-0.003151, 0.000180, 0.000069]),
+    "Plutone":  ([10.3116, 45.1450, -7.8138],   [-0.002167, 0.000213, 0.000604]),
+
 }
 
 _EFFEMERIDI_2027_UA = {
@@ -199,6 +222,8 @@ _EFFEMERIDI_2027_UA = {
     "Saturno":  ([9.11591, 2.28923, -0.40253],  [-0.001663, 0.005396, -0.000028]),
     "Urano":    ([8.6183, 17.4034, -0.04711],   [-0.003551, 0.001563, 0.000052]),
     "Nettuno":  ([29.8204, 1.6641, -0.7215],    [-0.000195, 0.003151, -0.000060]),
+    "Plutone":  ([20.2069, -29.2769, -2.7116],  [0.002672, 0.001080, -0.000888]),
+
 }
 
 def _converti_effemeridi_si(dizionario_ua: dict) -> dict:
@@ -209,9 +234,16 @@ def _converti_effemeridi_si(dizionario_ua: dict) -> dict:
             "raggio": raggi_s_solare[nome],
             "posizione": ua_a_metri(pos_ua),
             "velocita": uagiorno_a_ms(vel_uag),
+            "colore": colori_s_solare[nome]
         }
     return eff_si
 
 # Dizionari pronti in unità SI (metri, m/s, kg) per 01/01/1900 e 01/01/2027 (00:00 TDB)
 EFFEMERIDI_1900 = _converti_effemeridi_si(_EFFEMERIDI_1900_UA)
 EFFEMERIDI_2027 = _converti_effemeridi_si(_EFFEMERIDI_2027_UA)
+def crea_dir(nome_cartella: str) -> None:
+    """
+    Crea una cartella se non esiste già.
+    """
+    import os
+    os.makedirs(nome_cartella, exist_ok=True)

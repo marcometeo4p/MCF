@@ -9,12 +9,13 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
-from costanti import UA, GIORNO, ANNO, raggi_s_solare
+from costanti import UA, GIORNO, ANNO, raggi_s_solare,colori_s_solare
 RAGGI_SOLARI = raggi_s_solare  # Alias per compatibilità con codice esistente
 
 
 # Colori leggibili per i pianeti del Sistema Solare (fallback automatico per altri corpi)
-COLORI_DEFAULT = {
+COLORI_DEFAULT = colori_s_solare
+'''{
     "Sole": "#FDB813",
     "Mercurio": "#9E9E9E",
     "Venere": "#E6C27A",
@@ -24,17 +25,26 @@ COLORI_DEFAULT = {
     "Saturno": "#F8C291",
     "Urano": "#7ED6DF",
     "Nettuno": "#30336B",
-}
+}'''
 
 
-def _colore_corpo(corpo, indice: int):
+def _colore_corpo(corpo, i: int):
+    # Prende corpo.colore se esiste, altrimenti None
     colore_custom = getattr(corpo, "colore", None)
+    
     if colore_custom:
+        return colore_custom
+    
+    # Esempio di lista di colori di fallback basata sull'indice
+    colori_default = ["blue", "orange", "green", "red", "purple"]
+    return colori_default[i % len(colori_default)]
+
+    '''if colore_custom:
         return colore_custom
     if corpo.nome in COLORI_DEFAULT:
         return COLORI_DEFAULT[corpo.nome]
     palette = plt.cm.tab10.colors
-    return palette[indice % len(palette)]
+    return palette[indice % len(palette)]'''
 
 
 def _nome_file_da_titolo(titolo: str, estensione: str,nome_folder: str = None, nome_file: str = None) -> str:
