@@ -50,6 +50,7 @@ R_MARTE = 3.3895e6          # Raggio di Marte [m]
 
 M_GIOVE = 1.89813e27        # Massa di Giove [kg]
 R_GIOVE = 6.9911e7          # Raggio di Giove [m]
+R_nubi_GIOVE = 7.1492e7        # Raggio della "superficie" di Giove (top delle nubi) [m]
 
 M_SATURNO = 5.6834e26       # Massa di Saturno [kg]
 R_SATURNO = 5.8232e7        # Raggio di Saturno [m]
@@ -82,6 +83,7 @@ raggi_s_solare = {
     "Luna": RAGGIO_LUNA,
     "Marte": R_MARTE,
     "Giove": R_GIOVE,
+    "Giove_nubi": R_nubi_GIOVE,
     "Saturno": R_SATURNO,
     "Urano": R_URANO,
     "Plutone": 1.188e6,
@@ -99,8 +101,13 @@ colori_s_solare = {
     "Urano": "#7ED6DF",
     "Nettuno": "#30336B",
     "Plutone": "#C9B39B",  # oppure "tan" / "lightgrey"
+    "Halley":"#00CEC9",
+    "SL9":"#00CEC9",
+    "Voyager 1":"#00F5D4",
+    "Eris":"#C77DFF",
 }
-
+masse_s_solare["Giove_nubi"] = masse_s_solare["Giove"]
+colori_s_solare["Giove_nubi"] = colori_s_solare["Giove"]
 # Riferimenti per esopianeti e sistemi relativistici
 M_NETTUNO_REF = M_NETTUNO   # Riferimento per pianeti nettuniani [kg]
 M_SGR_A = 4.297e6 * M_SOLE  # Massa stimata buco nero Sagittarius A* [kg]
@@ -196,7 +203,17 @@ def metri_a_ua(valore_m):
 def uagiorno_a_ms(valore_uag):
     return np.asarray(valore_uag, dtype=float) * (UA / GIORNO)
 
-# --- Effemeridi eliocentriche nel piano dell'eclittica J2000 ---
+# --- Effemeridi eliocentriche nel piano dell'eclittica --
+# Aggiungi in MASSE_SOLARI e RAGGI_SOLARI [kg, m]
+masse_s_solare["Halley"] = 2.2e14       # Massa stimata del nucleo [kg]
+raggi_s_solare["Halley"] = 5500.0       # Raggio medio equivalente (~11 km di diametro) [m]
+# --- Masse e raggi aggiuntivi:  Eris e Voyager 1 [kg, m] ---
+masse_s_solare["Eris"] = 1.6466e22
+masse_s_solare["Voyager 1"] = 721.9
+
+raggi_s_solare["Eris"] = 1.163e6
+raggi_s_solare["Voyager 1"] = 2.0
+
 # Valori grezzi in [UA] per le posizioni e [UA/giorno] per le velocità.
 _EFFEMERIDI_1900_UA = {
     "Sole":     ([0.0, 0.0, 0.0],             [0.0, 0.0, 0.0]),
@@ -223,7 +240,38 @@ _EFFEMERIDI_2027_UA = {
     "Urano":    ([8.6183, 17.4034, -0.04711],   [-0.003551, 0.001563, 0.000052]),
     "Nettuno":  ([29.8204, 1.6641, -0.7215],    [-0.000195, 0.003151, -0.000060]),
     "Plutone":  ([20.2069, -29.2769, -2.7116],  [0.002672, 0.001080, -0.000888]),
+    "Halley":   ([-18.8620, 27.7310, -9.7890], [0.000696, -0.000080, 0.000203]),
+}
+_EFFEMERIDI_2027_UA["Eris"] = ([86.5120, 38.8040, -17.5100],[-0.000280, 0.000950, 0.000870])
 
+
+# --- Effemeridi eliocentriche al 01/06/1992 (36 giorni prima del passaggio SL9 al perigiovio) ---
+masse_s_solare["SL9"] = 1.0e13          # Massa stimata del nucleo originale (~2-5 km) [kg]
+raggi_s_solare["SL9"] = 2000.0          # Raggio stimato pre-frammentazione [m]
+
+_EFFEMERIDI_1_6_1992_SL9_UA = {
+    "Sole":    ([0.0, 0.0, 0.0],              [0.0, 0.0, 0.0]),
+    "Terra":   ([-0.34521, -0.95384, 0.0],    [0.015921, -0.005882, 0.0]),
+    "Marte":   ([1.28145, 0.56210, -0.02140], [-0.005112, 0.013845, 0.000385]),
+    "Giove_nubi":   ([-5.09310, 1.85420, 0.10615], [-0.002681, -0.006784, 0.000088]),
+    "Saturno": ([6.51240, -7.28450, -0.14210],[0.003912, 0.003715, -0.000215]),
+    # Cometa Shoemaker-Levy 9 (già catturata da Giove, in avvicinamento al perigiovio del 7/7/1992)
+    "SL9":     ([-5.20050, 1.84120, 0.11735], [-0.000836, -0.006731, -0.000104]),
+}
+
+# --- Effemeridi eliocentriche al 01/01/1979 (pre-flyby Giove di Voyager 1) ---
+# Posizioni in [UA], velocità in [UA/giorno] nel piano eclittico J2000
+_EFFEMERIDI_1979_VOYAGER_UA = {
+    "Sole":      ([0.0, 0.0, 0.0],               [0.0, 0.0, 0.0]),
+    "Terra":     ([-0.17410, 0.96780, 0.0],      [-0.017210, -0.003100, 0.0]),
+    "Giove":     ([-2.69400, 4.48300, 0.04150],  [-0.006460, -0.003880, 0.000160]),
+    "Saturno":   ([-8.86400, 2.96600, 0.28500],  [-0.001820, -0.005450, 0.000170]),
+    "Urano":     ([-13.2100, -13.1500, 0.12800], [0.002740, -0.002880, -0.000045]),
+    "Nettuno":   ([-5.8400, -29.7100, 0.74200],  [0.003080, -0.000620, -0.000068]),
+    "Plutone":   ([-27.5000, -8.9300, 8.90000],  [0.000980, -0.002920, -0.000150]),
+    "Eris":      ([88.9300, 23.4900, -32.2200],  [0.000018, 0.001035, 0.000800]),
+    # Voyager 1 (in avvicinamento al perigiovio del marzo 1979, ancora su orbita legata)
+    "Voyager 1": ([-2.56600, 4.21800, 0.03500],  [-0.008050, -0.000380, 0.000260]),
 }
 
 def _converti_effemeridi_si(dizionario_ua: dict) -> dict:
@@ -238,9 +286,51 @@ def _converti_effemeridi_si(dizionario_ua: dict) -> dict:
         }
     return eff_si
 
+
+
 # Dizionari pronti in unità SI (metri, m/s, kg) per 01/01/1900 e 01/01/2027 (00:00 TDB)
 EFFEMERIDI_1900 = _converti_effemeridi_si(_EFFEMERIDI_1900_UA)
 EFFEMERIDI_2027 = _converti_effemeridi_si(_EFFEMERIDI_2027_UA)
+
+EFFEMERIDI_1_6_1992_SL9 = _converti_effemeridi_si(_EFFEMERIDI_1_6_1992_SL9_UA)
+
+#EFFEMERIDI_1979_VOYAGER = _converti_effemeridi_si(_EFFEMERIDI_1979_VOYAGER_UA)
+# ==============================================================================
+# EFFEMERIDI PER LO STUDIO A 3 FASI DI VOYAGER 1 (Piano Eclittico J2000)
+# ==============================================================================
+
+# 1) Pre-Flyby Giove: 01/01/1979 (incontro ravvicinato ~05-10/03/1979)
+_EFFEMERIDI_1979_GIOVE_UA = {
+    "Sole":      ([0.0, 0.0, 0.0],               [0.0, 0.0, 0.0]),
+    "Giove":     ([-2.69400, 4.48300, 0.04150],  [-0.006460, -0.003880, 0.000160]),
+    "Saturno":   ([-8.86400, 2.96600, 0.28500],  [-0.001820, -0.005450, 0.000170]),
+    "Voyager 1": ([-2.56600, 4.21800, 0.03500],  [-0.008050, -0.000380, 0.000260]),
+}
+
+# 2) Pre-Flyby Saturno: 01/09/1980 (passaggio sotto il polo sud di Saturno ~12/11/1980)
+_EFFEMERIDI_1980_SATURNO_UA = {
+    "Sole":      ([0.0, 0.0, 0.0],               [0.0, 0.0, 0.0]),
+    "Giove":     ([-4.98500, 1.54200, 0.10500],  [-0.002350, -0.006820, 0.000080]),
+    "Saturno":   ([-9.51500, -0.31500, 0.38500], [0.000185, -0.005564, 0.000090]),
+    "Voyager 1": ([-9.06880, -0.21110, 0.36340], [-0.006010, -0.007020, 0.000370]),
+}
+
+# 3) Post-Flyby Saturno (Fuga Interstellare): 01/01/1981 -> 01/01/2027 (46 anni)
+_EFFEMERIDI_1981_FUGA_UA = {
+    "Sole":      ([0.0, 0.0, 0.0],               [0.0, 0.0, 0.0]),
+    "Terra":     ([-0.17500, 0.96750, 0.0],      [-0.017210, -0.003110, 0.0]),
+    "Giove":     ([-5.24500, 0.72000, 0.11400],  [-0.001150, -0.007180, 0.000050]),
+    "Saturno":   ([-9.48500, -0.99200, 0.39500], [0.000580, -0.005530, 0.000085]),
+    "Nettuno":   ([-4.62000, -29.9100, 0.71500], [0.003100, -0.000490, -0.000069]),
+    "Plutone":   ([-27.1200, -10.9500, 8.75000], [0.001180, -0.002840, -0.000160]),
+    "Eris":      ([88.9400, 24.2500, -31.6300],  [0.000012, 0.001040, 0.000805]),
+    "Voyager 1": ([-9.64000, -1.17000, 0.72000], [-0.002920, -0.009540, 0.006990]),
+}
+
+EFFEMERIDI_1979_GIOVE = _converti_effemeridi_si(_EFFEMERIDI_1979_GIOVE_UA)
+EFFEMERIDI_1980_SATURNO = _converti_effemeridi_si(_EFFEMERIDI_1980_SATURNO_UA)
+EFFEMERIDI_1981_FUGA = _converti_effemeridi_si(_EFFEMERIDI_1981_FUGA_UA)
+
 def crea_dir(nome_cartella: str) -> None:
     """
     Crea una cartella se non esiste già.

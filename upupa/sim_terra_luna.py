@@ -18,8 +18,8 @@ MASSA_LUNA = 7.342e22       # [kg]
 RAGGIO_LUNA = 1.7374e6      # [m]
 POS_LUNA_GEO = np.array([-3.22e8, -2.07e8, 3.10e7], dtype=float)   # [m] rispetto alla Terra
 VEL_LUNA_GEO = np.array([548.0, -855.0, 42.0], dtype=float)        # [m/s] rispetto alla Terra
-folder="output/sistema_solare/studio_terra_luna🦧🦅"
-crea_dir(folder)
+folder="output/sistema_solare/studio_terra_luna🦧🐖"
+
 
 
 def crea_terra_e_luna(eliocentrico: bool = False):
@@ -94,6 +94,7 @@ def doppler_da_altro_pianeta(osservatore: corpo_celeste, bersaglio: corpo_celest
 
 if __name__ == "__main__":
     # Esegui la simulazione e i grafici solo se il file viene eseguito direttamente
+    crea_dir(folder)
 
     # ==============================================================================
     # 1. SIMULAZIONE SISTEMA TERRA - LUNA ISOLATO (60 giorni, ~2 lunazioni)

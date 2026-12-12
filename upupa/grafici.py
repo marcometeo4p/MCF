@@ -175,6 +175,87 @@ def plot_orbite_3d(
         plt.savefig(percorso, dpi=300, bbox_inches="tight")
     plt.show()
 
+def plot_orbite_3d_rotante(
+    sistema,
+    scala_ua: bool = True,
+    limite_ua: float = None,
+    titolo: str = "Traiettorie Orbitali 3D",
+    elevazione: float = 25.0,
+    fps: int = 30,
+    durata_s: int = 12,
+    salva: bool = False,
+    nome_file: str = None,
+    nome_folder: str = None,
+):
+    """
+    Grafico 3D animato con rotazione continua della camera a 360° per evidenziare
+    la tridimensionalità delle orbite.
+    """
+    fattore = UA if scala_ua else 1.0
+    unita = "UA" if scala_ua else "m"
+
+    for corpo in sistema.corpi:
+        if len(corpo.cronologia_posizioni) == 0:
+            raise ValueError("Cronologia vuota: esegui prima sistema.simula(..., salva_cronologia=True).")
+
+    traiettorie = [np.array(c.cronologia_posizioni) / fattore for c in sistema.corpi]
+
+    fig = plt.figure(figsize=(9, 8))
+    ax = fig.add_subplot(111, projection="3d")
+
+    for i, corpo in enumerate(sistema.corpi):
+        pos = traiettorie[i]
+        colore = _colore_corpo(corpo, i)
+
+        ax.plot(pos[:, 0], pos[:, 1], pos[:, 2], label=corpo.nome, color=colore, linewidth=1.4)
+        dimensione = 90 if i == 0 else 40
+        ax.scatter(pos[-1, 0], pos[-1, 1], pos[-1, 2], color=colore, s=dimensione)
+
+    ax.set_xlabel(f"x [{unita}]")
+    ax.set_ylabel(f"y [{unita}]")
+    ax.set_zlabel(f"z [{unita}]")
+    ax.set_title(titolo)
+    ax.legend(loc="upper right")
+
+    # Limiti degli assi fissati sull'intera simulazione
+    if limite_ua is not None and scala_ua:
+        lim = limite_ua
+    else:
+        lim = max(np.max(np.abs(tr[:, :2])) for tr in traiettorie) * 1.05
+
+    lim_z = max(np.max(np.abs(tr[:, 2])) for tr in traiettorie) * 1.05
+    if lim_z == 0:
+        lim_z = lim * 0.1  # evita zlim=(0, 0) se le orbite sono perfettamente piane
+
+    ax.set_xlim(-lim, lim)
+    ax.set_ylim(-lim, lim)
+    ax.set_zlim(-lim_z, lim_z)
+
+    # Configurazione animazione (giro completo di 360°)
+    n_frames = max(1, int(round(fps * durata_s)))
+    angoli = np.linspace(0, 360, n_frames, endpoint=False)
+
+    def aggiorna_camera(frame_idx):
+        ax.view_init(elev=elevazione, azim=angoli[frame_idx])
+        return (ax,)
+
+    plt.tight_layout()
+    anim = FuncAnimation(
+        fig,
+        aggiorna_camera,
+        frames=n_frames,
+        interval=1000 / fps,
+        blit=False,
+    )
+
+    if salva:
+        # Salva come GIF (usa pillow, già incluso con matplotlib)
+        percorso = _nome_file_da_titolo(titolo, "gif", nome_folder, nome_file)
+        anim.save(percorso, writer="pillow", fps=fps)
+
+    plt.show()
+    return anim
+
 
 def anima_orbite_3d(
     sistema,

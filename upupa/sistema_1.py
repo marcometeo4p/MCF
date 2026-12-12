@@ -5,6 +5,7 @@ Gestione del sistema ad N corpi, integrazione delle equazioni del moto
 """
 
 import numpy as np
+import json
 from scipy.integrate import odeint, solve_ivp
 from corpi import corpo_celeste
 from costanti import G_SI, C_SI,ANNO
@@ -271,3 +272,95 @@ class SistemaPlanetario:
         self.tempo_corrente = 0.0
         self.cronologia_tempo = []
         self.collisione_avvenuta = False
+
+    # region salva e carica
+    def salva(self, percorso_file: str):
+        """
+        Salva lo stato completo del sistema (parametri, corpi, cronologie e tempi)
+        in un archivio compresso .npz leggero e ricaricabile.
+        """
+        if not percorso_file.endswith(".npz"):
+            percorso_file += ".npz"
+
+        metadati = {
+            "G": float(self.G),
+            "relativistico": bool(self.relativistico),
+            "interazione_pianeti": bool(self.interazione_pianeti),
+            "tempo_corrente": float(self.tempo_corrente),
+            "collisione_avvenuta": bool(self.collisione_avvenuta),
+            "n_corpi": len(self.corpi),
+            "corpi": [],
+        }
+
+        dati_array = {
+            "cronologia_tempo": np.array(self.cronologia_tempo, dtype=float),
+        }
+
+        for i, c in enumerate(self.corpi):
+            metadati["corpi"].append({
+                "nome": c.nome,
+                "massa": float(c.massa),
+                "raggio": float(c.raggio),
+                "colore": getattr(c, "colore", None),
+                "eta": float(getattr(c, "età", 0.0)),
+            })
+
+            dati_array[f"pos_{i}"] = np.array(c.posizione, dtype=float)
+            dati_array[f"vel_{i}"] = np.array(c.velocita, dtype=float)
+            dati_array[f"cron_pos_{i}"] = np.array(c.cronologia_posizioni, dtype=float)
+            dati_array[f"cron_vel_{i}"] = np.array(c.cronologia_velocita, dtype=float)
+
+        dati_array["metadati_json"] = np.array(json.dumps(metadati))
+        np.savez_compressed(percorso_file, **dati_array)
+
+    @classmethod #permette di creare un costruttore alternativo
+    def carica(cls, percorso_file: str) -> "SistemaPlanetario":
+        """
+        Ricostruisce un oggetto SistemaPlanetario completo a partire da un file .npz
+        precedentemente salvato con sistema.salva().
+        """
+        if not percorso_file.endswith(".npz"):
+            percorso_file += ".npz"
+
+        with np.load(percorso_file, allow_pickle=False) as archivio:
+            metadati = json.loads(str(archivio["metadati_json"]))
+            corpi_ricostruiti = []
+
+            for i, info in enumerate(metadati["corpi"]):
+                pos = archivio[f"pos_{i}"]
+                vel = archivio[f"vel_{i}"]
+                cron_pos = archivio[f"cron_pos_{i}"]
+                cron_vel = archivio[f"cron_vel_{i}"]
+
+                # Ricrea il corpo usando posizione e velocità iniziali (primo punto della cronologia se presente)
+                pos_init = cron_pos[0] if len(cron_pos) > 0 else pos
+                vel_init = cron_vel[0] if len(cron_vel) > 0 else vel
+
+                corpo = corpo_celeste(
+                    info["nome"],
+                    info["massa"],
+                    info["raggio"],
+                    pos_init,
+                    vel_init,
+                    info["colore"],
+                )
+                corpo.posizione = pos.copy()
+                corpo.velocita = vel.copy()
+                corpo.età = info["eta"]
+                corpo.cronologia_posizioni = list(cron_pos)
+                corpo.cronologia_velocita = list(cron_vel)
+                corpi_ricostruiti.append(corpo)
+
+            sistema = cls(
+                stella=corpi_ricostruiti[0],
+                pianeti=corpi_ricostruiti[1:],
+                G=metadati["G"],
+                relativistico=metadati["relativistico"],
+                interazione_pianeti=metadati["interazione_pianeti"],
+            )
+            sistema.tempo_corrente = metadati["tempo_corrente"]
+            sistema.collisione_avvenuta = metadati["collisione_avvenuta"]
+            sistema.cronologia_tempo = list(archivio["cronologia_tempo"])
+
+        return sistema
+    #endregion
