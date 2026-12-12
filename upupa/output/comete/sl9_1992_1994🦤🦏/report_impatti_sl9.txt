@@ -2,9 +2,9 @@ SIMULAZIONE SHOEMAKER-LEVY 9 (1992 - 1994)
 ===============================================================================================
 Data rottura mareale    : 07/07/1992 03:00 UTC
 Tempo rottura (t)       : 3121200.0 s (indice perigiovio: 1734)
-Distanza minima (d_min) : 86155520.51 km (1.21 R_Giove)
-Limite di Roche Giove   : 174440480.00 km
-Raggio di Giove         : 71492000.00 km
+Distanza minima (d_min) : 86160.69 km (1.21 R_Giove)
+Limite di Roche Giove   : 174440.48 km
+Raggio di Giove         : 71492.00 km
 Frammenti impattati     : 0 su 15
 ===============================================================================================
 

@@ -41,7 +41,7 @@ class SistemaPlanetario:
         for pianeta in self.corpi[1:]:
             print(pianeta)
         print("=======================================")
-        print(f"Tempo corrente: {self.tempo_corrente*ANNO} anni\n")
+        print(f"Tempo corrente: {self.tempo_corrente/ANNO} anni\n")
         if self.interazione_pianeti:
             print("Simulazione con interazioni tra tutti i corpi😵‍💫😵‍💫")
         else:
@@ -53,6 +53,7 @@ class SistemaPlanetario:
             print("Simulazione newtoniana classica🫠🫠")
         if self.collisione_avvenuta:
             print("⚠️ Collisione tra corpi celesti avvenuta durante la simulazione ⚠️")
+        return "\n"
 
 
     def _equazioni_moto(self, t: float, stato: np.ndarray) -> np.ndarray:
@@ -71,14 +72,17 @@ class SistemaPlanetario:
             v_i = velocita[i]
 
             for j in range(n_corpi):
+                m_j = self.corpi[j].massa
+
                 if i == j:
                     continue
 
                 # Se interazione_pianeti è False, i pianeti (indici > 0) sentono solo la stella (indice 0)
                 if not self.interazione_pianeti and i != 0 and j != 0:
                     continue
-
-                m_j = self.corpi[j].massa
+                # se la mia massa è trasurabile
+                if m_i < 1:
+                    continue
                 r_j = posizioni[j]
                 v_j = velocita[j]
 

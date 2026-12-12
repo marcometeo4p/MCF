@@ -1,22 +1,21 @@
 """
 grafici_voyager.py
-Visualizzazione della traiettoria e delle fionde gravitazionali di Voyager 1:
-1. Allontanamento 2D (solo Giove, Nettuno, Plutone, Eris e Voyager 1) + cerchio 1 giorno-luce.
-2. Allontanamento 3D (stessi corpi) per evidenziare l'uscita dal piano dell'eclittica.
-3. Pannello fionde gravitazionali: velocità eliocentrica, energia specifica e distanza in ore-luce.
-4. Zoom planetocentrico sulle traiettorie iperboliche di flyby attorno a Giove e Saturno.
-5. Animazione 2D (.gif) dell'allontanamento verso lo spazio interstellare.
+Visualizzazione delle 3 fasi simulate di Voyager 1:
+1. Zoom planetocentrico affiancato sui flyby di Giove (1979) e Saturno (1980),
+   con confronto nel piano orbitale (xy) e vista laterale (xz, deviazione fuori dall'eclittica).
+2. Profilo di velocità ed energia specifica nei 3 segmenti + distanza in ore-luce fino a 1 giorno-luce.
+3. Allontanamento 2D e 3D tramite grafici.py mostrando SOLO Giove, Nettuno, Plutone ed Eris (+ Sole e Voyager 1).
+4. Animazione 2D (.gif) dell'allontanamento.
 """
 
 import numpy as np
 import matplotlib.pyplot as plt
 
 from sistema_1 import SistemaPlanetario
-from costanti import UA, ANNO
-from grafici import plot_orbite_2d, plot_orbite_3d, anima_orbite_2d
+from costanti import ANNO
+from grafici import plot_orbite_2d, plot_orbite_3d, anima_orbite_2d,plot_orbite_3d_rotante
 
-CARTELLA = "output/sonde/voyager1_1979_2027"
-UN_GIORNO_LUCE_UA = 173.145
+CARTELLA= "output/sonde/voyager_1📡📀💫"
 
 
 def filtra_sistema(sistema_completo: SistemaPlanetario, nomi_corpi: set) -> SistemaPlanetario:
@@ -29,117 +28,157 @@ def filtra_sistema(sistema_completo: SistemaPlanetario, nomi_corpi: set) -> Sist
 
 
 if __name__ == "__main__":
-    sistema_completo = SistemaPlanetario.carica(f"{CARTELLA}/sistema_voyager.npz")
-    diag = np.load(f"{CARTELLA}/diagnostica_voyager.npz")
+    sis_giove = SistemaPlanetario.carica(f"{CARTELLA}/fase1_flyby_giove.npz")
+    sis_saturno = SistemaPlanetario.carica(f"{CARTELLA}/fase2_flyby_saturno.npz")
+    sis_fuga = SistemaPlanetario.carica(f"{CARTELLA}/fase3_allontanamento.npz")
+    diag = np.load(f"{CARTELLA}/diagnostica_fasi.npz")
 
-    # Sottosistema con SOLO Giove, Nettuno, Plutone, Eris e Voyager 1 (+ Sole)
-    sis_esterno = filtra_sistema(
-        sistema_completo,
+    # ==========================================================================
+    # 1. ZOOM PLANETOCENTRICO SUI DUE FLYBY (GIOVE 1979 E SATURNO 1980)
+    # ==========================================================================
+    fig, axes = plt.subplots(2, 2, figsize=(12.5, 10.5))
+
+    config = [
+        (sis_giove, "Giove", "#D980FA", 35.0, 0, "Flyby Giove (Marzo 1979) — Fionda nel piano eclittico"),
+        (sis_saturno, "Saturno", "#F8C291", 35.0, 1, "Flyby Saturno (Novembre 1980) — Fionda + Deflessione Nord (+z)"),
+    ]
+
+    for sis, nome_p, col_p, lim_r, col_idx, titolo_col in config:
+        pianeta = next(c for c in sis.corpi if c.nome == nome_p)
+        voyager = next(c for c in sis.corpi if c.nome == "Voyager 1")
+
+        rel = (np.array(voyager.cronologia_posizioni) - np.array(pianeta.cronologia_posizioni)) / pianeta.raggio
+        dist = np.linalg.norm(rel, axis=1)
+        idx_min = int(np.argmin(dist))
+
+        # Finestra di +/- 15 giorni attorno al pericentro (360 ore)
+        fin = slice(max(0, idx_min - 360), min(len(dist), idx_min + 361))
+
+        # Riga superiore: vista dall'alto (piano xy)
+        ax_xy = axes[0, col_idx]
+        ax_xy.add_patch(plt.Circle((0, 0), 1.0, color=col_p, zorder=5, label=f"{nome_p} (1 R)"))
+        ax_xy.plot(rel[fin, 0], rel[fin, 1], color="#FF4757", linewidth=1.8, label="Traiettoria iperbolica")
+        ax_xy.scatter(rel[idx_min, 0], rel[idx_min, 1], color="black", s=45, zorder=6, label=f"Pericentro ({dist[idx_min]:.1f} R)")
+        ax_xy.set_xlim(-lim_r, lim_r)
+        ax_xy.set_ylim(-lim_r, lim_r)
+        ax_xy.set_aspect("equal", adjustable="box")
+        ax_xy.set_xlabel(f"Δx [R_{nome_p}]")
+        ax_xy.set_ylabel(f"Δy [R_{nome_p}]")
+        ax_xy.set_title(f"{titolo_col}\nVista dall'alto (Piano xy)")
+        ax_xy.grid(True, linestyle="--", alpha=0.35)
+        ax_xy.legend(loc="upper right", fontsize=8.5)
+
+        # Riga inferiore: vista laterale (piano xz, mostra l'impennata verticale dopo Saturno)
+        ax_xz = axes[1, col_idx]
+        ax_xz.add_patch(plt.Circle((0, 0), 1.0, color=col_p, zorder=5, label=f"{nome_p} (1 R)"))
+        ax_xz.plot(rel[fin, 0], rel[fin, 2], color="#1E90FF", linewidth=1.8, label="Profilo verticale (xz)")
+        ax_xz.scatter(rel[idx_min, 0], rel[idx_min, 2], color="black", s=45, zorder=6)
+        ax_xz.set_xlim(-lim_r, lim_r)
+        ax_xz.set_ylim(-lim_r, lim_r)
+        ax_xz.set_aspect("equal", adjustable="box")
+        ax_xz.set_xlabel(f"Δx [R_{nome_p}]")
+        ax_xz.set_ylabel(f"Δz [R_{nome_p}]")
+        ax_xz.set_title("Vista laterale (Piano xz)")
+        ax_xz.grid(True, linestyle="--", alpha=0.35)
+        ax_xz.legend(loc="upper right", fontsize=8.5)
+
+    plt.tight_layout()
+    plt.savefig(f"{CARTELLA}/01_zoom_flyby_giove_e_saturno.png", dpi=300, bbox_inches="tight")
+    plt.show()
+
+    # ==========================================================================
+    # 2. DINAMICA DELLE 3 FASI: VELOCITÀ, ENERGIA SPECIFICA E 1 GIORNO-LUCE
+    # ==========================================================================
+    fig, axes = plt.subplots(2, 3, figsize=(14, 7.5))
+
+    t_g = np.array(sis_giove.cronologia_tempo) / (24 * 3600.0)
+    t_s = np.array(sis_saturno.cronologia_tempo) / (24 * 3600.0)
+    anni_f = 1981.0 + np.array(sis_fuga.cronologia_tempo) / ANNO
+
+    # Colonna 1: Fase 1 (Giove)
+    axes[0, 0].plot(t_g, diag["g_vel"], color="#D980FA", linewidth=1.8)
+    axes[0, 0].set_title("Fase 1: Flyby Giove (120 gg)")
+    axes[0, 0].set_ylabel("Velocità eliocentrica [km/s]")
+    axes[0, 0].grid(True, linestyle="--", alpha=0.35)
+
+    axes[1, 0].plot(t_g, diag["g_en"], color="#D980FA", linewidth=1.8)
+    axes[1, 0].axhline(0, color="black", linestyle="--", linewidth=0.9)
+    axes[1, 0].set_ylabel("Energia specifica [MJ/kg]")
+    axes[1, 0].set_xlabel("Giorni dal 01/01/1979")
+    axes[1, 0].grid(True, linestyle="--", alpha=0.35)
+
+    # Colonna 2: Fase 2 (Saturno)
+    axes[0, 1].plot(t_s, diag["s_vel"], color="#F39C12", linewidth=1.8)
+    axes[0, 1].set_title("Fase 2: Flyby Saturno (122 gg)")
+    axes[0, 1].grid(True, linestyle="--", alpha=0.35)
+
+    axes[1, 1].plot(t_s, diag["s_en"], color="#F39C12", linewidth=1.8)
+    axes[1, 1].axhline(0, color="black", linestyle="--", linewidth=0.9, label="Soglia fuga (E=0)")
+    axes[1, 1].set_xlabel("Giorni dal 01/09/1980")
+    axes[1, 1].legend(loc="lower right", fontsize=8.5)
+    axes[1, 1].grid(True, linestyle="--", alpha=0.35)
+
+    # Colonna 3: Fase 3 (Allontanamento fino a 1 giorno-luce)
+    axes[0, 2].plot(anni_f, diag["f_vel"], color="#FF4757", linewidth=1.8)
+    axes[0, 2].set_title("Fase 3: Fuga Interstellare (1981-2027)")
+    axes[0, 2].grid(True, linestyle="--", alpha=0.35)
+
+    axes[1, 2].plot(anni_f, diag["f_ore_luce"], color="#2ED573", linewidth=1.8)
+    axes[1, 2].axhline(24.0, color="#E55039", linestyle="--", linewidth=1.2, label="1 Giorno-Luce (24 h)")
+    axes[1, 2].set_ylabel("Distanza dalla Terra [ore-luce]")
+    axes[1, 2].set_xlabel("Anno")
+    axes[1, 2].legend(loc="upper left", fontsize=8.5)
+    axes[1, 2].grid(True, linestyle="--", alpha=0.35)
+
+    plt.tight_layout()
+    plt.savefig(f"{CARTELLA}/02_profilo_energetico_3_fasi.png", dpi=300, bbox_inches="tight")
+    plt.show()
+
+    # ==========================================================================
+    # 3. ALLONTANAMENTO 2D E 3D (SOLO GIOVE, NETTUNO, PLUTONE ED ERIS)
+    # ==========================================================================
+    sis_fuga_filtrato = filtra_sistema(
+        sis_fuga,
         {"Giove", "Nettuno", "Plutone", "Eris", "Voyager 1"},
     )
 
-    # ==========================================================================
-    # 1. GRAFICO 2D DELL'ALLONTANAMENTO (tramite grafici.py)
-    # ==========================================================================
     plot_orbite_2d(
-        sis_esterno,
-        limite_ua=185.0,
-        titolo="Allontanamento Voyager 1 vs Giove, Nettuno, Plutone ed Eris (1979-2027)",
+        sis_fuga_filtrato,
+        scala_giorni_luce=True,
+        limite_ua=1.1,
+        titolo="Allontanamento Voyager 1 vs Giove, Nettuno, Plutone ed Eris (1981-2027)",
         salva=True,
-        nome_file=f"{CARTELLA}/01_voyager_allontanamento_2d.png",
+        nome_file=f"{CARTELLA}/03_allontanamento_voyager_2d.png",
     )
 
-    # ==========================================================================
-    # 2. GRAFICO 3D DELL'ALLONTANAMENTO (tramite grafici.py)
-    # ==========================================================================
     plot_orbite_3d(
-        sis_esterno,
+        sis_fuga_filtrato,
         limite_ua=180.0,
-        titolo="Traiettoria 3D Voyager 1: Uscita dall'Eclittica vs Plutone ed Eris",
+        titolo="Traiettoria 3D Voyager 1: Uscita a Nord dell'Eclittica vs Plutone ed Eris",
         salva=True,
-        nome_file=f"{CARTELLA}/02_voyager_allontanamento_3d.png",
+        nome_file=f"{CARTELLA}/04_allontanamento_voyager_3d.png",
     )
-
+    passo = max(1, len(anni_f) // 240)
+    plot_orbite_3d_rotante(
+        sis_fuga_filtrato,
+        limite_ua=185.0,
+        titolo="Voyager 1 verso 1 Giorno-Luce (1981-2027)",
+        elevazione=20.0,
+        fps=45,
+        durata_s=10.0,
+        salva=True,
+        nome_file=f"{CARTELLA}/05_animazione_voyager_fuga.gif",
+    )
     # ==========================================================================
-    # 3. PANNELLO FIONDE GRAVITAZIONALI & TRAGUARDO 1 GIORNO-LUCE
+    # 4. ANIMAZIONE 2D (.GIF) DELL'ALLONTANAMENTO
     # ==========================================================================
-    anni = 1979.0 + diag["tempi"] / ANNO
-
-    fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(11, 8.5), sharex=True)
-
-    # Velocità eliocentrica
-    ax1.plot(anni, diag["vel_helio_kms"], color="#FF4757", linewidth=1.7)
-    ax1.set_ylabel("Velocità [km/s]")
-    ax1.set_title("Dinamica delle Fionde Gravitazionali e Viaggio verso 1 Giorno-Luce (Voyager 1)")
-    ax1.grid(True, linestyle="--", alpha=0.35)
-
-    # Energia orbitale specifica (il passaggio da <0 a >0 segna la fuga dal Sistema Solare)
-    ax2.plot(anni, diag["energia_spec_mj"], color="#1E90FF", linewidth=1.7)
-    ax2.axhline(0.0, color="black", linestyle="--", linewidth=1.0, label="Soglia di fuga (E = 0)")
-    ax2.fill_between(anni, diag["energia_spec_mj"], 0, where=(diag["energia_spec_mj"] > 0), color="#1E90FF", alpha=0.12)
-    ax2.set_ylabel("Energia spec. [MJ/kg]")
-    ax2.legend(loc="lower right")
-    ax2.grid(True, linestyle="--", alpha=0.35)
-
-    # Distanza dalla Terra in ore-luce
-    ax3.plot(anni, diag["ore_luce"], color="#2ED573", linewidth=1.8)
-    ax3.axhline(24.0, color="#E55039", linestyle="--", linewidth=1.2, label="1 Giorno-Luce (24 ore-luce ≈ 173.1 UA)")
-    ax3.set_xlabel("Anno")
-    ax3.set_ylabel("Distanza Terra [ore-luce]")
-    ax3.legend(loc="upper left")
-    ax3.grid(True, linestyle="--", alpha=0.35)
-
-    plt.tight_layout()
-    plt.savefig(f"{CARTELLA}/03_voyager_fionde_energia_giorno_luce.png", dpi=300, bbox_inches="tight")
-    plt.show()
-
-    # ==========================================================================
-    # 4. ZOOM PLANETOCENTRICO SUI FLYBY (GIOVE E SATURNO)
-    # ==========================================================================
-    voyager = next(c for c in sistema_completo.corpi if c.nome == "Voyager 1")
-    pos_v = np.array(voyager.cronologia_posizioni)
-
-    fig, axes = plt.subplots(1, 2, figsize=(12.5, 5.5))
-    config_flyby = [
-        ("Giove", "#D980FA", 45.0, axes[0]),
-        ("Saturno", "#F8C291", 60.0, axes[1]),
-    ]
-
-    for nome_p, col_p, lim_rp, ax in config_flyby:
-        pianeta = next(c for c in sistema_completo.corpi if c.nome == nome_p)
-        pos_p = np.array(pianeta.cronologia_posizioni)
-        rel_rp = (pos_v - pos_p) / pianeta.raggio
-        dist_rp = np.linalg.norm(rel_rp, axis=1)
-        idx_min = int(np.argmin(dist_rp))
-
-        finestra = slice(max(0, idx_min - 45), min(len(dist_rp), idx_min + 46))
-        ax.add_patch(plt.Circle((0, 0), 1.0, color=col_p, zorder=5, label=f"{nome_p} (1 R)"))
-        ax.plot(rel_rp[finestra, 0], rel_rp[finestra, 1], color="#FF4757", linewidth=1.8, label="Traiettoria iperbolica")
-        ax.scatter(rel_rp[idx_min, 0], rel_rp[idx_min, 1], color="black", s=45, zorder=6, label=f"Pericentro ({dist_rp[idx_min]:.1f} R)")
-
-        ax.set_xlim(-lim_rp, lim_rp)
-        ax.set_ylim(-lim_rp, lim_rp)
-        ax.set_aspect("equal", adjustable="box")
-        ax.set_xlabel(f"Δx [R_{nome_p}]")
-        ax.set_ylabel(f"Δy [R_{nome_p}]")
-        ax.set_title(f"Flyby Planetocentrico — {nome_p}")
-        ax.grid(True, linestyle="--", alpha=0.35)
-        ax.legend(loc="upper right", fontsize=8.5)
-
-    plt.tight_layout()
-    plt.savefig(f"{CARTELLA}/04_voyager_zoom_flyby.png", dpi=300, bbox_inches="tight")
-    plt.show()
-
-    # ==========================================================================
-    # 5. ANIMAZIONE 2D DELL'ALLONTANAMENTO (.GIF tramite grafici.py)
-    # ==========================================================================
-    passo = max(1, len(anni) // 240)
+    
     anim = anima_orbite_2d(
-        sis_esterno,
+        sis_fuga_filtrato,
         passo_frame=passo,
         lunghezza_scia=1800,
         limite_ua=185.0,
-        titolo="Viaggio Voyager 1 fino a 1 Giorno-Luce (1979-2027)",
+        titolo="Voyager 1 verso 1 Giorno-Luce (1981-2027)",
         salva=True,
-        nome_file=f"{CARTELLA}/05_animazione_voyager1.gif",
+        nome_file=f"{CARTELLA}/05_animazione_voyager_fuga.gif",
     )

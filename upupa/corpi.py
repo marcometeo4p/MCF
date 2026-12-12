@@ -23,7 +23,7 @@ class corpo_celeste:
         if not isinstance(self._nome, str):
             print(f"Valore di nome: {self._nome}")
             raise ValueError("Il nome deve essere una stringa.")
-        if not isinstance(self._massa, (int, float)) or self._massa <= 0:
+        if not isinstance(self._massa, (int, float)) or self._massa < 0:
             print(f"Valore di massa: {self._massa}")
             raise ValueError("La massa deve essere un numero positivo.")
         if not isinstance(self._raggio, (int, float)) or self._raggio <= 0:
@@ -43,11 +43,11 @@ class corpo_celeste:
             raise ValueError("Il colore deve essere una stringa.")
         
     def __str__(self):
-        s="Corpo Celeste: {self.nome}\n, Massa: {self.massa} kg\n, Raggio: {self.raggio} m\n, Posizione: {self.posizione}\n, Velocità: {self.velocita}\n, Età: {self.età} s"
+        s=f"Corpo Celeste: {self.nome}\n Massa: {self.massa} kg\n Raggio: {self.raggio} m\n Posizione: {self.posizione}\n Velocità: {self.velocita}\n Età: {self.età} s\n colore:{self.colore}"
         return format(s)
 
     def __repr__(self):
-        return f"corpo_celeste(nome={self.nome}, massa={self.massa}, raggio={self.raggio}, posizione={self.posizione.tolist()}, velocita={self.velocita.tolist()})"
+        return f"corpo_celeste(nome={self.nome}, massa={self.massa}, raggio={self.raggio}, posizione={self.posizione.tolist()}, velocita={self.velocita.tolist()}, colore={self.colore})"
     def __eq__(self, altro):
         if not isinstance(altro, corpo_celeste):
             return NotImplemented
@@ -59,7 +59,7 @@ class corpo_celeste:
     def __ne__(self, altro):
         return not self.__eq__(altro)
     def __hash__(self):
-        return hash((self.nome, self.massa, self.raggio, tuple(self.posizione), tuple(self.velocita))) 
+        return hash((self.nome, self.massa, self.raggio, tuple(self.posizione), tuple(self.velocita), self.colore))
     def __lt__(self, altro):
         if not isinstance(altro, corpo_celeste):
             return NotImplemented
@@ -262,7 +262,7 @@ class corpo_celeste:
 
         :param valore: La massa da impostare.
         """
-        if not isinstance(valore, (int, float)) or valore <= 0:
+        if not isinstance(valore, (int, float)) or valore < 0:
             raise ValueError("La massa deve essere un numero positivo.")
         self._massa = valore
     @raggio.setter

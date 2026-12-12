@@ -89,6 +89,7 @@ raggi_s_solare = {
     "Plutone": 1.188e6,
     "Nettuno": R_NETTUNO
 }
+
 colori_s_solare = {
     "Sole": "#FDB813",
     "Mercurio": "#9E9E9E",
@@ -103,8 +104,8 @@ colori_s_solare = {
     "Plutone": "#C9B39B",  # oppure "tan" / "lightgrey"
     "Halley":"#00CEC9",
     "SL9":"#00CEC9",
-    "Voyager 1":"#00F5D4",
-    "Eris":"#C77DFF",
+    "Voyager 1":"#FF4757",
+    "Eris":"#00CEC9",
 }
 masse_s_solare["Giove_nubi"] = masse_s_solare["Giove"]
 colori_s_solare["Giove_nubi"] = colori_s_solare["Giove"]

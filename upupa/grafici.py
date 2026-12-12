@@ -67,9 +67,12 @@ def _nome_file_da_titolo(titolo: str, estensione: str,nome_folder: str = None, n
     return f"{pulito}.{estensione}"
 
 
+GIORNO_LUCE_M = 299792458.0 * 86400.0  # ~2.5902068e13 m (circa 173.1446 UA)
+
 def plot_orbite_2d(
     sistema,
     scala_ua: bool = True,
+    scala_giorni_luce: bool = False,
     limite_ua: float = None,
     titolo: str = "Traiettorie Orbitali (Piano xy)",
     salva: bool = False,
@@ -78,10 +81,18 @@ def plot_orbite_2d(
 ):
     """
     Disegna le traiettorie 2D sul piano xy (piano dell'eclittica).
-    Usa 'limite_ua' (es. 2.0) per zoomare sui pianeti interni.
+    Imposta 'scala_giorni_luce=True' per scale interstellari (1 giorno-luce ≈ 173.14 UA).
+    Usa 'limite' nell'unità di misura selezionata per zoomare su una regione specifica.
     """
-    fattore = UA if scala_ua else 1.0
-    unita = "UA" if scala_ua else "m"
+    if scala_giorni_luce:
+        fattore = GIORNO_LUCE_M
+        unita = "giorni-luce"
+    elif scala_ua:
+        fattore = UA
+        unita = "UA"
+    else:
+        fattore = 1.0
+        unita = "m"
 
     fig, ax = plt.subplots(figsize=(8, 8))
 
@@ -104,16 +115,17 @@ def plot_orbite_2d(
     ax.set_aspect("equal", adjustable="box")
     ax.grid(True, linestyle="--", alpha=0.4)
     ax.legend(loc="upper right")
-
-    if limite_ua is not None and scala_ua:
-        ax.set_xlim(-limite_ua, limite_ua)
-        ax.set_ylim(-limite_ua, limite_ua)
+    limite=limite_ua
+    if limite_ua is not None:
+        ax.set_xlim(-limite, limite)
+        ax.set_ylim(-limite, limite)
 
     plt.tight_layout()
     if salva:
         percorso = _nome_file_da_titolo(titolo, "png", nome_folder, nome_file)
         plt.savefig(percorso, dpi=300, bbox_inches="tight")
     plt.show()
+
 
 
 def plot_orbite_3d(
