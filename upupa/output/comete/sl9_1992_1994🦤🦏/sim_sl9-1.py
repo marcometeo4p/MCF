@@ -145,7 +145,7 @@ def costruisci_sistema_iniziale():
         corpi.append(crea_corpo_progetto(nome, massa, pos, vel, raggio=raggio, colore=colore))
 
     try:
-        sistema = SistemaPlanetario(corpi)
+        sistema = SistemaPlanetario(corpi[0], corpi[1:])
     except TypeError:
         sistema = SistemaPlanetario()
         for c in corpi:

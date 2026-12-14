@@ -142,7 +142,7 @@ if __name__ == "__main__":
         {"Giove", "Nettuno", "Plutone", "Eris", "Voyager 1"},
     )
 
-    plot_orbite_2d(
+    '''plot_orbite_2d(
         sis_fuga_filtrato,
         scala_giorni_luce=True,
         limite_ua=1.1,
@@ -151,9 +151,11 @@ if __name__ == "__main__":
         nome_file=f"{CARTELLA}/03_allontanamento_voyager_2d.png",
     )
 
+    
     plot_orbite_3d(
         sis_fuga_filtrato,
-        limite_ua=180.0,
+        scala_giorni_luce=True,
+        limite_ua=1.1,
         titolo="Traiettoria 3D Voyager 1: Uscita a Nord dell'Eclittica vs Plutone ed Eris",
         salva=True,
         nome_file=f"{CARTELLA}/04_allontanamento_voyager_3d.png",
@@ -182,3 +184,4 @@ if __name__ == "__main__":
         salva=True,
         nome_file=f"{CARTELLA}/05_animazione_voyager_fuga.gif",
     )
+    '''

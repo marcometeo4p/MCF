@@ -1,9 +1,0 @@
-SIMULAZIONE MISSIONE VOYAGER 1 (1979 - 2027)
-============================================================================
-- Flyby Giove   : 10/03/1979 | d_min =   6.0 R_G | v_helio: 13.75 -> 19.13 km/s
-- Flyby Saturno : 06/01/1981 | d_min = 9814.8 R_S | v_helio: 16.99 -> 16.64 km/s
-----------------------------------------------------------------------------
-Energia specifica iniziale: -82.23 MJ/kg (orbita legata)
-Energia specifica finale:   -5.24 MJ/kg (orbita di fuga)
-Distanza finale dalla Terra: 8.76 ore-luce (62.21 UA)
-============================================================================

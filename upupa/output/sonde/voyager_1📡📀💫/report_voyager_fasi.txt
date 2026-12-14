@@ -1,11 +1,11 @@
 SIMULAZIONE MISSIONE VOYAGER 1 — ANALISI A 3 FASI CALIBRATE
 ==================================================================================
 1. FLYBY GIOVE   | Pericentro: 10/03/1979 04:00 UTC | d_min = 3.03 R_G (212121 km)
-                   v_helio: 13.96 -> 18.91 km/s | E_spec: -82.2 -> +5.2 MJ/kg
+                   v_helio: 13.96 -> 18.91 km/s | E_spec: -85.1 -> +1.5 MJ/kg
 ----------------------------------------------------------------------------------
-2. FLYBY SATURNO | Pericentro: 10/11/1980 20:00 UTC | d_min = 1.83 R_S (106297 km)
-                   v_helio: 16.01 -> 9.22 km/s | E_spec: +30.5 -> -50.8 MJ/kg
+2. FLYBY SATURNO | Pericentro: 11/11/1980 18:00 UTC | d_min = 25.01 R_S (1456206 km)
+                   v_helio: 16.01 -> 17.64 km/s | E_spec: +29.8 -> +64.3 MJ/kg
 ----------------------------------------------------------------------------------
-3. CROCIERA FUGA | 1981 -> 2027 | v_helio finale: 16.46 km/s | E_spec: +130.2 MJ/kg
-                   Distanza finale dalla Terra: 23.43 ore-luce (168.39 UA)
+3. CROCIERA FUGA | 1981 -> 2027 | v_helio finale: 17.41 km/s | E_spec: +146.6 MJ/kg
+                   Traguardo 1 giorno-luce raggiunto il: 30/09/2025 (172.73 UA)
 ==================================================================================

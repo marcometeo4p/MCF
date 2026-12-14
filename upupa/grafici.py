@@ -131,6 +131,7 @@ def plot_orbite_2d(
 def plot_orbite_3d(
     sistema,
     scala_ua: bool = True,
+    scala_giorni_luce: bool = False,
     limite_ua: float = None,
     titolo: str = "Traiettorie Orbitali 3D",
     salva: bool = False,
@@ -140,8 +141,16 @@ def plot_orbite_3d(
     """
     Grafico 3D statico con le sole traiettorie nello spazio e le posizioni finali.
     """
-    fattore = UA if scala_ua else 1.0
-    unita = "UA" if scala_ua else "m"
+    if scala_giorni_luce:
+        fattore = GIORNO_LUCE_M
+        unita = "giorni-luce"
+    elif scala_ua:
+        fattore = UA
+        unita = "UA"
+    else:
+        fattore = 1.0
+        unita = "m"
+
     traiettorie = [np.array(c.cronologia_posizioni) / fattore for c in sistema.corpi]
 
     fig = plt.figure(figsize=(9, 8))
@@ -445,7 +454,7 @@ def plot_danza_sole(
     ax.scatter(pos[-1, 0], pos[-1, 1], color="#E55039", s=50, zorder=5, label="Posizione finale")
 
     # Cerchio di riferimento pari a 1 raggio solare
-    cerchio = plt.Circle((0, 0), 1.0, color="gray", fill=False, linestyle="--", alpha=0.6, label="1 Raggio Solare")
+    cerchio = plt.Circle((0, 0), 1.0, color="gray", fill=False, linestyle="--", alpha=0.6, label="1 Raggio stellare")
     ax.add_patch(cerchio)
 
     ax.set_xlabel(r"$x\ [R_\odot]$")

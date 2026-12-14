@@ -57,12 +57,21 @@ def analizza_segmento(sistema: SistemaPlanetario, epoca_inizio: datetime, nome_p
     tempi = np.array(sistema.cronologia_tempo)
     date_dt = [epoca_inizio + timedelta(seconds=float(t)) for t in tempi]
 
-    r_helio = np.array(voyager.cronologia_posizioni) - np.array(sole.cronologia_posizioni)
+    pos_voyager = np.array(voyager.cronologia_posizioni)
+    r_helio = pos_voyager - np.array(sole.cronologia_posizioni)
     v_helio = np.array(voyager.cronologia_velocita) - np.array(sole.cronologia_velocita)
 
     dist_sole_m = np.linalg.norm(r_helio, axis=1)
     vel_helio_ms = np.linalg.norm(v_helio, axis=1)
+    
+    # Energia specifica: cinetica eliocentrica + potenziale solare
     energia_spec = 0.5 * vel_helio_ms**2 - (G_SI * sole.massa) / dist_sole_m
+
+    # Aggiunta del contributo potenziale gravitazionale di tutti i pianeti
+    for corpo in sistema.corpi:
+        if corpo is not sole and corpo is not voyager and corpo.massa > 0:
+            dist_corpo_m = np.linalg.norm(pos_voyager - np.array(corpo.cronologia_posizioni), axis=1)
+            energia_spec -= (G_SI * corpo.massa) / dist_corpo_m
 
     info = {
         "tempi": tempi,
@@ -79,7 +88,7 @@ def analizza_segmento(sistema: SistemaPlanetario, epoca_inizio: datetime, nome_p
     if nome_pianeta_flyby:
         pianeta = next(c for c in sistema.corpi if c.nome == nome_pianeta_flyby)
         d_p = np.linalg.norm(
-            np.array(voyager.cronologia_posizioni) - np.array(pianeta.cronologia_posizioni),
+            pos_voyager - np.array(pianeta.cronologia_posizioni),
             axis=1,
         )
         idx_min = int(np.argmin(d_p))
